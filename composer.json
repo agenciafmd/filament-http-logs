@@ -23,6 +23,9 @@
         "laravel": {
             "providers": [
                 "Agenciafmd\\HttpLogs\\Providers\\HttpLogServiceProvider"
+            ],
+            "filament-admix-plugins": [
+                "Agenciafmd\\HttpLogs\\HttpLogsPlugin"
             ]
         }
     }

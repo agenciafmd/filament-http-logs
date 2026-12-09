@@ -46,19 +46,9 @@ php artisan db:seed --class="Agenciafmd\HttpLogs\Database\Seeders\HttpLogSeeder"
 
 ## Ativando no painel
 
-O pacote inclui o plugin `HttpLogsPlugin`, que registra o `HttpLogResource`. Adicione-o na config do Admix `config/filament-admix.php`:
+O pacote inclui o plugin `HttpLogsPlugin`, que registra o `HttpLogResource`. Ele é registrado no painel automaticamente ao instalar o pacote, pelo `extra.laravel.filament-admix-plugins` do `composer.json`, então não é preciso adicioná-lo em `config/filament-admix.php`.
 
-```php
-use Agenciafmd\HttpLogs\HttpLogsPlugin;
-
-return [
-    'plugins' => [
-        HttpLogsPlugin::class,
-    ],
-];
-```
-
-Após isso, o menu **Logs de integração** aparecerá no painel, com a listagem (filtros por método, origem da URL, status e período), a visualização de cada log e a exclusão em lote.
+Com o pacote instalado, o menu **Logs de integração** aparecerá no painel, com a listagem (filtros por método, origem da URL, status e período), a visualização de cada log e a exclusão em lote.
 
 ## Configuração
 
