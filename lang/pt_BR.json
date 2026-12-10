@@ -7,5 +7,14 @@
     "Status": "Status",
     "Response headers": "Cabeçalho recebido",
     "Response body": "Dados recebidos",
-    "Copied!": "Copiado!"
+    "Copied!": "Copiado!",
+    "Request": "Envio",
+    "Response": "Resposta",
+    "No response": "Sem resposta",
+    "Query": "Parâmetros da URL",
+    "Parameter": "Parâmetro",
+    "Field": "Campo",
+    "Header": "Cabeçalho",
+    "JSON": "JSON",
+    "Content": "Conteúdo"
 }
