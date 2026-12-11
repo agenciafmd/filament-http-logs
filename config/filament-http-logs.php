@@ -18,6 +18,7 @@ return [
     'deny_hosts' => [
         'https://fonts.gstatic.com',
         'https://generativelanguage.googleapis.com',
+        'https://openrouter.ai',
         //        'https://httpbin.org',
     ],
 
@@ -27,6 +28,7 @@ return [
     'hide_fields' => [
         'password',
         'token',
+        'authorization',
     ],
 
     /*

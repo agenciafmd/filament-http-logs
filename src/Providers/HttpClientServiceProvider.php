@@ -22,6 +22,8 @@ final class HttpClientServiceProvider extends ServiceProvider
 {
     private const string MASK = '#######';
 
+    private const string STREAMED = 'content not logged: streamed response';
+
     public function boot(): void
     {
         Http::globalMiddleware(static fn (callable $handler): callable => static function (RequestInterface $request, array $options) use ($handler): mixed {
@@ -36,8 +38,10 @@ final class HttpClientServiceProvider extends ServiceProvider
                 return $promise;
             }
 
+            $isStreamed = (bool) ($options['stream'] ?? false);
+
             return $promise->then(
-                fn (ResponseInterface $response): ResponseInterface => self::handleResponse($response, $httpLog),
+                fn (ResponseInterface $response): ResponseInterface => self::handleResponse($response, $httpLog, $isStreamed),
                 fn (Exception $e): never => self::handleException($e, $httpLog)
             );
         });
@@ -184,15 +188,17 @@ final class HttpClientServiceProvider extends ServiceProvider
         }
     }
 
-    private static function handleResponse(ResponseInterface $response, ?HttpLog $httpLog): ResponseInterface
+    /**
+     * Uma resposta em streaming não tem o corpo lido: ele só pode ser lido uma vez, e quem fez a requisição
+     * ficaria sem nada. Nas outras, o corpo volta ao início depois da leitura.
+     */
+    private static function handleResponse(ResponseInterface $response, ?HttpLog $httpLog, bool $isStreamed): ResponseInterface
     {
         if ($httpLog instanceof HttpLog) {
             try {
-                $responseBody = self::parseContent(
-                    'response',
-                    $response->getBody()->getContents(),
-                    $response->getHeaderLine('Content-Type')
-                );
+                $responseBody = $isStreamed || ! $response->getBody()->isSeekable()
+                    ? [self::STREAMED]
+                    : self::readBody($response);
                 $httpLog->update([
                     'status' => $response->getStatusCode(),
                     'response_body' => self::obfuscate($responseBody),
@@ -204,6 +210,15 @@ final class HttpClientServiceProvider extends ServiceProvider
         }
 
         return $response;
+    }
+
+    private static function readBody(ResponseInterface $response): mixed
+    {
+        $body = $response->getBody();
+        $content = $body->getContents();
+        $body->rewind();
+
+        return self::parseContent('response', $content, $response->getHeaderLine('Content-Type'));
     }
 
     private static function handleException(Exception $exception, ?HttpLog $httpLog): never

@@ -67,3 +67,40 @@ it('keeps an invalid xml body as text', function (): void {
 
     expect(HttpLog::query()->sole()->response_body)->toBe('<invalid');
 });
+
+it('masks the authorization header', function (): void {
+    config()->set('filament-http-logs.enabled', true);
+    Http::fake([
+        'example.test/*' => Http::response(['ok' => true]),
+    ]);
+
+    Http::withToken('secret-key')->get('https://example.test/api');
+
+    expect(HttpLog::query()->sole()->request_headers)->toMatchArray(['Authorization' => '#######']);
+});
+
+it('leaves the response body readable from the start after logging it', function (): void {
+    config()->set('filament-http-logs.enabled', true);
+    Http::fake([
+        'example.test/*' => Http::response(['ok' => true], 200, ['Content-Type' => 'application/json']),
+    ]);
+
+    $response = Http::get('https://example.test/api');
+
+    expect($response->toPsrResponse()->getBody()->getContents())->toBe('{"ok":true}')
+        ->and(HttpLog::query()->sole()->response_body)->toBe(['ok' => true]);
+});
+
+it('does not read the body of a streamed response', function (): void {
+    config()->set('filament-http-logs.enabled', true);
+    Http::fake([
+        'example.test/*' => Http::response("data: {\"ok\":true}\n\n", 200, ['Content-Type' => 'text/event-stream']),
+    ]);
+
+    $response = Http::withOptions(['stream' => true])->get('https://example.test/stream');
+
+    expect($response->toPsrResponse()->getBody()->getContents())->toBe("data: {\"ok\":true}\n\n")
+        ->and(HttpLog::query()->sole())
+        ->status->toEqual(200)
+        ->response_body->toBe(['content not logged: streamed response']);
+});
