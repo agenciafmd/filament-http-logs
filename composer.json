@@ -26,7 +26,13 @@
             ],
             "filament-admix-plugins": [
                 "Agenciafmd\\HttpLogs\\HttpLogsPlugin"
+            ],
+            "axon-tools": [
+                "Agenciafmd\\HttpLogs\\Axon\\HttpLogTools"
             ]
         }
+    },
+    "suggest": {
+        "agenciafmd/filament-axon": "Publica a consulta dos logs de integração no agente do admix."
     }
 }
