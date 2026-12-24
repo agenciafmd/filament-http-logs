@@ -29,6 +29,9 @@
             ],
             "axon-tools": [
                 "Agenciafmd\\HttpLogs\\Axon\\HttpLogTools"
+            ],
+            "axon-skills": [
+                "Agenciafmd\\HttpLogs\\Axon\\HttpLogTriageSkill"
             ]
         }
     },
